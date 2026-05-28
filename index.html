@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Pong Enhanced!</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #000; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; }
+body { background: #000; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; overflow-x: hidden; }
 #app { background: #000; min-height: 620px; color: #fff; width: 100%; max-width: 700px; }
 .screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 620px; padding: 2rem; }
 .screen.active { display: flex; }
@@ -18,8 +18,8 @@ h1 { font-size: 44px; font-weight: 500; letter-spacing: 2px; color: #fff; text-a
 .menu-btn.small { font-size: 13px; padding: 10px 0; width: 200px; color: #aaa; }
 .menu-btn.small:hover { color: #fff; }
 .section-title { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 2px; margin: 1.2rem 0 0.6rem; width: 100%; max-width: 580px; }
-.diff-row, .device-row { display: flex; gap: 8px; margin-bottom: 0.5rem; }
-.diff-btn, .device-btn { flex: 1; background: transparent; border: 1px solid #333; color: #aaa; font-size: 12px; padding: 10px 0; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.diff-row, .device-row { display: flex; gap: 8px; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.diff-btn, .device-btn { flex: 1; background: transparent; border: 1px solid #333; color: #aaa; font-size: 12px; padding: 10px 0; border-radius: 8px; cursor: pointer; transition: all 0.2s; min-width: 70px; }
 .diff-btn:hover, .device-btn:hover { border-color: #fff; color: #fff; }
 .diff-btn.selected, .device-btn.selected { border-color: #fff; color: #fff; background: rgba(255,255,255,0.08); }
 canvas { display: block; border-radius: 4px; }
@@ -29,7 +29,7 @@ canvas { display: block; border-radius: 4px; }
 #pauseBtn { background: transparent; border: 1px solid #333; color: #666; font-size: 12px; padding: 6px 16px; border-radius: 6px; cursor: pointer; margin-top: 8px; }
 #backBtn { background: transparent; border: none; color: #444; font-size: 12px; cursor: pointer; margin-top: 10px; }
 #backBtn:hover { color: #fff; }
-.customize-wrap { width: 100%; max-width: 580px; }
+.customize-wrap { width: 100%; max-width: 580px; overflow-y: auto; max-height: 80vh; padding-right: 4px; }
 .cust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1rem; }
 .player-section h3 { font-size: 12px; color: #666; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
 .color-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -44,8 +44,8 @@ canvas { display: block; border-radius: 4px; }
 .key-box.listening { border-color: #fff; color: #ffdd44; }
 .win-screen h2 { font-size: 36px; font-weight: 500; margin-bottom: 1rem; }
 .win-screen p { color: #666; margin-bottom: 2rem; font-size: 14px; }
-#gameContainer { position: relative; width: 640px; max-width: 100%; }
-.mobile-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 400px; z-index: 10; }
+#gameContainer { position: relative; max-width: 100%; }
+.mobile-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
 .mobile-overlay.active { display: grid; grid-template-columns: 1fr 1fr; }
 .touch-col { display: flex; flex-direction: column; }
 .touch-half { flex: 1; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
@@ -74,6 +74,20 @@ canvas { display: block; border-radius: 4px; }
 .credits-block .role { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; }
 .credits-block .name { font-size: 22px; font-weight: 500; color: #fff; margin-bottom: 1.5rem; }
 .credits-block .copy { font-size: 13px; color: #444; }
+/* Screen Fit */
+.screenfit-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 0.5rem; }
+.sf-btn { background: transparent; border: 1px solid #333; color: #aaa; font-size: 11px; padding: 8px 4px; border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.4; }
+.sf-btn:hover { border-color: #fff; color: #fff; }
+.sf-btn.selected { border-color: #fff; color: #fff; background: rgba(255,255,255,0.08); }
+.sf-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+.calibrate-box { border: 1px solid #222; border-radius: 10px; padding: 1rem; margin-top: 0.5rem; }
+.calibrate-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.calibrate-label { font-size: 12px; color: #666; width: 80px; }
+.calibrate-slider { flex: 1; accent-color: #fff; cursor: pointer; }
+.calibrate-val { font-size: 12px; color: #aaa; width: 36px; text-align: right; }
+.calibrate-reset { background: transparent; border: 1px solid #333; color: #666; font-size: 11px; padding: 5px 12px; border-radius: 5px; cursor: pointer; margin-top: 6px; }
+.calibrate-reset:hover { border-color: #fff; color: #fff; }
+.preview-bar { height: 3px; border-radius: 2px; background: linear-gradient(90deg,#4488ff,#ff66bb); margin: 10px 0 4px; }
 </style>
 </head>
 <body>
@@ -188,8 +202,9 @@ canvas { display: block; border-radius: 4px; }
 
 <div class="screen" id="customizeScreen">
   <h1 style="font-size:24px;margin-bottom:0.25rem;">Customize</h1>
-  <p class="subtitle">Colors, controls &amp; hotkeys</p>
+  <p class="subtitle">Colors, controls, screen fit &amp; hotkeys</p>
   <div class="customize-wrap">
+
     <div class="cust-grid">
       <div class="player-section">
         <h3>Player 1</h3>
@@ -208,19 +223,61 @@ canvas { display: block; border-radius: 4px; }
         <div class="key-row"><span class="key-label">Down</span><div class="key-box" id="k-p2down" onclick="listenKey('p2down')"></div></div>
       </div>
     </div>
+
     <div class="section-title">Device</div>
     <div class="device-row" style="margin-bottom:0.75rem;">
       <button class="device-btn" id="cdev-pc" onclick="setCDevice('pc')">PC / Keyboard</button>
       <button class="device-btn" id="cdev-mobile" onclick="setCDevice('mobile')">Mobile / Touch</button>
     </div>
+
     <div class="section-title">Difficulty (vs AI)</div>
-    <div class="diff-row" style="margin-bottom:1.5rem;">
+    <div class="diff-row" style="margin-bottom:1rem;">
       <button class="diff-btn" id="custdiff-easy" onclick="setDiff('easy')">Easy</button>
       <button class="diff-btn" id="custdiff-medium" onclick="setDiff('medium')">Medium</button>
       <button class="diff-btn" id="custdiff-hard" onclick="setDiff('hard')">Hard</button>
       <button class="diff-btn" id="custdiff-insane" onclick="setDiff('insane')">Insane</button>
     </div>
-    <button class="menu-btn" style="width:100%;margin:0;" onclick="showScreen('homeScreen')">Done</button>
+
+    <div class="section-title">Screen Fit</div>
+    <p style="font-size:12px;color:#555;margin-bottom:0.75rem;">Choose your device for the best fit, then calibrate if needed.</p>
+    <div class="screenfit-grid">
+      <button class="sf-btn" id="sf-iphone15" onclick="setScreenFit('iphone15')"><span class="sf-icon">📱</span>iPhone 15+</button>
+      <button class="sf-btn" id="sf-iphone10" onclick="setScreenFit('iphone10')"><span class="sf-icon">📱</span>iPhone 10+</button>
+      <button class="sf-btn" id="sf-iphone9" onclick="setScreenFit('iphone9')"><span class="sf-icon">📱</span>iPhone 9-</button>
+      <button class="sf-btn" id="sf-windows" onclick="setScreenFit('windows')"><span class="sf-icon">🖥️</span>Windows</button>
+      <button class="sf-btn" id="sf-mac" onclick="setScreenFit('mac')"><span class="sf-icon">💻</span>Mac</button>
+      <button class="sf-btn" id="sf-linux" onclick="setScreenFit('linux')"><span class="sf-icon">🐧</span>Linux</button>
+    </div>
+
+    <div class="preview-bar" id="fitPreviewBar"></div>
+    <p style="font-size:11px;color:#444;margin-bottom:0.5rem;" id="fitPreviewLabel">Select a device above</p>
+
+    <div class="calibrate-box">
+      <p style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Calibrate</p>
+      <div class="calibrate-row">
+        <span class="calibrate-label">Scale</span>
+        <input type="range" class="calibrate-slider" id="cal-scale" min="50" max="150" value="100" oninput="applyCalibration()"/>
+        <span class="calibrate-val" id="val-scale">100%</span>
+      </div>
+      <div class="calibrate-row">
+        <span class="calibrate-label">Canvas W</span>
+        <input type="range" class="calibrate-slider" id="cal-width" min="280" max="900" value="640" oninput="applyCalibration()"/>
+        <span class="calibrate-val" id="val-width">640</span>
+      </div>
+      <div class="calibrate-row">
+        <span class="calibrate-label">Canvas H</span>
+        <input type="range" class="calibrate-slider" id="cal-height" min="180" max="600" value="400" oninput="applyCalibration()"/>
+        <span class="calibrate-val" id="val-height">400</span>
+      </div>
+      <div class="calibrate-row">
+        <span class="calibrate-label">Font Size</span>
+        <input type="range" class="calibrate-slider" id="cal-font" min="8" max="24" value="14" oninput="applyCalibration()"/>
+        <span class="calibrate-val" id="val-font">14px</span>
+      </div>
+      <button class="calibrate-reset" onclick="resetCalibration()">Reset to Default</button>
+    </div>
+
+    <button class="menu-btn" style="width:100%;margin:1.25rem 0 0;" onclick="showScreen('homeScreen')">Done</button>
   </div>
 </div>
 
@@ -273,6 +330,55 @@ const diffSpeeds={easy:2.5,medium:4.2,hard:5.8,insane:7.5};
 let serverVis='public';
 let keys={};
 const touchState={p1up:false,p1down:false,p2up:false,p2down:false};
+let currentFit='windows';
+let canvasW=640,canvasH=400;
+
+// Screen fit presets: scale%, canvasW, canvasH, fontSize
+const FIT_PRESETS={
+  iphone15:{scale:72,w:340,h:210,font:11,label:'iPhone 15+ (390×844)'},
+  iphone10:{scale:75,w:360,h:225,font:11,label:'iPhone 10-14 (375×812)'},
+  iphone9: {scale:70,w:300,h:188,font:10,label:'iPhone 9 and older (320×568)'},
+  windows: {scale:100,w:640,h:400,font:14,label:'Windows PC'},
+  mac:     {scale:100,w:640,h:400,font:14,label:'Mac'},
+  linux:   {scale:100,w:640,h:400,font:14,label:'Linux'},
+};
+
+function setScreenFit(id){
+  currentFit=id;
+  document.querySelectorAll('.sf-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('sf-'+id).classList.add('selected');
+  const p=FIT_PRESETS[id];
+  document.getElementById('cal-scale').value=p.scale;
+  document.getElementById('cal-width').value=p.w;
+  document.getElementById('cal-height').value=p.h;
+  document.getElementById('cal-font').value=p.font;
+  document.getElementById('fitPreviewLabel').textContent='Preset: '+p.label;
+  applyCalibration();
+}
+
+function applyCalibration(){
+  const scale=parseInt(document.getElementById('cal-scale').value);
+  const w=parseInt(document.getElementById('cal-width').value);
+  const h=parseInt(document.getElementById('cal-height').value);
+  const font=parseInt(document.getElementById('cal-font').value);
+  document.getElementById('val-scale').textContent=scale+'%';
+  document.getElementById('val-width').textContent=w;
+  document.getElementById('val-height').textContent=h;
+  document.getElementById('val-font').textContent=font+'px';
+  canvasW=w; canvasH=h;
+  const canvas=document.getElementById('pongCanvas');
+  canvas.width=w; canvas.height=h;
+  document.getElementById('gameContainer').style.width=w+'px';
+  document.getElementById('mobileOverlay').style.height=h+'px';
+  document.getElementById('scoreBoard').style.maxWidth=w+'px';
+  document.getElementById('app').style.fontSize=font+'px';
+  document.getElementById('app').style.transform='scale('+scale/100+')';
+  document.getElementById('app').style.transformOrigin='top center';
+}
+
+function resetCalibration(){
+  setScreenFit(currentFit||'windows');
+}
 
 const FAKE_SERVERS=[
   {name:"Pro Paddle Palace",players:"1/2",ping:22,region:"US East",diff:"Hard"},
@@ -321,7 +427,7 @@ function setDevice(d){deviceMode=d;['pc','mobile'].forEach(x=>{const el=document
 function setFDevice(d){friendDevice=d;['pc','mobile'].forEach(x=>{const el=document.getElementById('fdev-'+x);if(el)el.classList.toggle('selected',x===d);});syncCDevice();}
 function setCDevice(d){deviceMode=d;friendDevice=d;['pc','mobile'].forEach(x=>{['cdev-','dev-','fdev-'].forEach(p=>{const el=document.getElementById(p+x);if(el)el.classList.toggle('selected',x===d);});});}
 function syncCDevice(){['pc','mobile'].forEach(x=>{const el=document.getElementById('cdev-'+x);if(el)el.classList.toggle('selected',x===deviceMode);});}
-function showCustomize(){showScreen('customizeScreen');buildColorPicker('p1Colors','p1Preview','p1');buildColorPicker('p2Colors','p2Preview','p2');setDiff(difficulty);setCDevice(deviceMode);updateKeyBoxes();}
+function showCustomize(){showScreen('customizeScreen');buildColorPicker('p1Colors','p1Preview','p1');buildColorPicker('p2Colors','p2Preview','p2');setDiff(difficulty);setCDevice(deviceMode);updateKeyBoxes();setScreenFit(currentFit);}
 function buildColorPicker(cid,pid,player){
   const container=document.getElementById(cid);container.innerHTML='';
   const cur=player==='p1'?p1Color:p2Color;
@@ -345,7 +451,7 @@ function endGame(){if(animId)cancelAnimationFrame(animId);keys={};Object.keys(to
 function restartGame(){startGame(gameMode);}
 const canvas=document.getElementById('pongCanvas');
 const ctx=canvas.getContext('2d');
-const W=640,H=400,PW=14,PH=80,BALL_R=8;
+let PW=14,PH=80,BALL_R=8;
 let ball,p1Paddle,p2Paddle;
 function setupTouchAndSwipe(active){
   const leftCol=document.getElementById('touchLeft');
@@ -357,8 +463,8 @@ function setupTouchAndSwipe(active){
     const rect=canvas.getBoundingClientRect();
     const relY=touch.clientY-rect.top;
     const frac=Math.max(0,Math.min(1,relY/rect.height));
-    if(col==='left'){if(p1Paddle)p1Paddle.y=Math.max(0,Math.min(H-PH,frac*H-PH/2));}
-    else if(gameMode==='friend'){if(p2Paddle)p2Paddle.y=Math.max(0,Math.min(H-PH,frac*H-PH/2));}
+    if(col==='left'){if(p1Paddle)p1Paddle.y=Math.max(0,Math.min(canvasH-PH,frac*canvasH-PH/2));}
+    else if(gameMode==='friend'){if(p2Paddle)p2Paddle.y=Math.max(0,Math.min(canvasH-PH,frac*canvasH-PH/2));}
   }
   leftCol.ontouchmove=e=>handleMove('left',e);
   rightCol.ontouchmove=e=>handleMove('right',e);
@@ -368,36 +474,36 @@ function setupTouchAndSwipe(active){
 function initGame(){
   paused=false;
   document.getElementById('pauseBtn').textContent='Pause';
-  p1Paddle={x:18,y:H/2-PH/2};
-  p2Paddle={x:W-18-PW,y:H/2-PH/2};
+  p1Paddle={x:18,y:canvasH/2-PH/2};
+  p2Paddle={x:canvasW-18-PW,y:canvasH/2-PH/2};
   keys={};resetBall();
   if(animId)cancelAnimationFrame(animId);
   loop();
 }
-function resetBall(){const angle=(Math.random()*0.6-0.3)+(Math.random()>0.5?0:Math.PI);ball={x:W/2,y:H/2,vx:Math.cos(angle)*5,vy:Math.sin(angle)*5};}
+function resetBall(){const angle=(Math.random()*0.6-0.3)+(Math.random()>0.5?0:Math.PI);ball={x:canvasW/2,y:canvasH/2,vx:Math.cos(angle)*5,vy:Math.sin(angle)*5};}
 function togglePause(){paused=!paused;document.getElementById('pauseBtn').textContent=paused?'Resume':'Pause';if(!paused)loop();}
 function isDown(action){return keys[hotkeys[action]]||touchState[action];}
 function update(){
   const spd=7;
   if(isDown('p1up'))p1Paddle.y=Math.max(0,p1Paddle.y-spd);
-  if(isDown('p1down'))p1Paddle.y=Math.min(H-PH,p1Paddle.y+spd);
-  if(gameMode==='friend'){if(isDown('p2up'))p2Paddle.y=Math.max(0,p2Paddle.y-spd);if(isDown('p2down'))p2Paddle.y=Math.min(H-PH,p2Paddle.y+spd);}
-  else{const aiSpd=diffSpeeds[difficulty];const diff=ball.y-(p2Paddle.y+PH/2);if(Math.abs(diff)>3)p2Paddle.y+=diff>0?Math.min(aiSpd,diff):Math.max(-aiSpd,diff);p2Paddle.y=Math.max(0,Math.min(H-PH,p2Paddle.y));}
+  if(isDown('p1down'))p1Paddle.y=Math.min(canvasH-PH,p1Paddle.y+spd);
+  if(gameMode==='friend'){if(isDown('p2up'))p2Paddle.y=Math.max(0,p2Paddle.y-spd);if(isDown('p2down'))p2Paddle.y=Math.min(canvasH-PH,p2Paddle.y+spd);}
+  else{const aiSpd=diffSpeeds[difficulty];const diff=ball.y-(p2Paddle.y+PH/2);if(Math.abs(diff)>3)p2Paddle.y+=diff>0?Math.min(aiSpd,diff):Math.max(-aiSpd,diff);p2Paddle.y=Math.max(0,Math.min(canvasH-PH,p2Paddle.y));}
   ball.x+=ball.vx;ball.y+=ball.vy;
   if(ball.y-BALL_R<0){ball.y=BALL_R;ball.vy*=-1;}
-  if(ball.y+BALL_R>H){ball.y=H-BALL_R;ball.vy*=-1;}
+  if(ball.y+BALL_R>canvasH){ball.y=canvasH-BALL_R;ball.vy*=-1;}
   if(ball.vx<0&&ball.x-BALL_R<p1Paddle.x+PW&&ball.x+BALL_R>p1Paddle.x&&ball.y>p1Paddle.y&&ball.y<p1Paddle.y+PH){ball.vx=Math.abs(ball.vx)*1.05;ball.vy=((ball.y-(p1Paddle.y+PH/2))/(PH/2))*6;ball.x=p1Paddle.x+PW+BALL_R;}
   if(ball.vx>0&&ball.x+BALL_R>p2Paddle.x&&ball.x-BALL_R<p2Paddle.x+PW&&ball.y>p2Paddle.y&&ball.y<p2Paddle.y+PH){ball.vx=-Math.abs(ball.vx)*1.05;ball.vy=((ball.y-(p2Paddle.y+PH/2))/(PH/2))*6;ball.x=p2Paddle.x-BALL_R;}
   const mag=Math.sqrt(ball.vx*ball.vx+ball.vy*ball.vy);if(mag>15){ball.vx=ball.vx/mag*15;ball.vy=ball.vy/mag*15;}
   if(ball.x<0){score2++;document.getElementById('p2Score').textContent=score2;if(score2>=WIN_SCORE){endMatch(2);return;}resetBall();}
-  if(ball.x>W){score1++;document.getElementById('p1Score').textContent=score1;if(score1>=WIN_SCORE){endMatch(1);return;}resetBall();}
+  if(ball.x>canvasW){score1++;document.getElementById('p1Score').textContent=score1;if(score1>=WIN_SCORE){endMatch(1);return;}resetBall();}
 }
 function endMatch(winner){cancelAnimationFrame(animId);document.getElementById('winMsg').textContent=winner===1?'Player 1 Wins!':(gameMode==='ai'?'AI Wins!':'Player 2 Wins!');showScreen('winScreen');}
 function drawGlow(x,y,w,h,color){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();ctx.restore();}
 function draw(){
-  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,canvasW,canvasH);
   ctx.setLineDash([8,10]);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(canvasW/2,0);ctx.lineTo(canvasW/2,canvasH);ctx.stroke();ctx.setLineDash([]);
   drawGlow(p1Paddle.x,p1Paddle.y,PW,PH,COLORS[p1Color]);
   drawGlow(p2Paddle.x,p2Paddle.y,PW,PH,COLORS[p2Color]);
   ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=18;ctx.fillStyle='#fff';
@@ -405,6 +511,43 @@ function draw(){
 }
 function loop(){if(paused)return;update();draw();animId=requestAnimationFrame(loop);}
 setDiff('medium');setDevice('pc');setFDevice('pc');updateKeyBoxes();
+
+function autoFit(){
+  const vw=window.innerWidth;
+  const vh=window.innerHeight;
+  // Pick canvas size based on available space, keeping 16:10 ratio
+  let w=Math.min(vw-32, 900);
+  let h=Math.round(w*0.625);
+  if(h>vh*0.55){h=Math.round(vh*0.55);w=Math.round(h/0.625);}
+  w=Math.max(280,w); h=Math.max(175,h);
+  canvasW=w; canvasH=h;
+  const c=document.getElementById('pongCanvas');
+  c.width=w; c.height=h;
+  document.getElementById('gameContainer').style.width=w+'px';
+  document.getElementById('mobileOverlay').style.height=h+'px';
+  document.getElementById('scoreBoard').style.maxWidth=w+'px';
+  // Update calibration sliders to match
+  const scaleEl=document.getElementById('cal-scale');
+  const wEl=document.getElementById('cal-width');
+  const hEl=document.getElementById('cal-height');
+  if(scaleEl){scaleEl.value=100;document.getElementById('val-scale').textContent='100%';}
+  if(wEl){wEl.value=w;document.getElementById('val-width').textContent=w;}
+  if(hEl){hEl.value=h;document.getElementById('val-height').textContent=h;}
+  // Auto detect device type for preset highlight
+  const mobile=/iPhone|iPad|Android/i.test(navigator.userAgent);
+  if(mobile){
+    if(vw>=390) setScreenFit('iphone15');
+    else if(vw>=375) setScreenFit('iphone10');
+    else setScreenFit('iphone9');
+  } else {
+    const ua=navigator.userAgent;
+    if(/Mac/.test(ua)&&!/iPhone|iPad/.test(ua)) setScreenFit('mac');
+    else if(/Linux/.test(ua)) setScreenFit('linux');
+    else setScreenFit('windows');
+  }
+}
+autoFit();
+window.addEventListener('resize', autoFit);
 </script>
 </body>
 </html>
