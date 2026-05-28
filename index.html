@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pong Enhanced!</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #000; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; }
+#app { background: #000; min-height: 620px; color: #fff; width: 100%; max-width: 700px; }
+.screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 620px; padding: 2rem; }
+.screen.active { display: flex; }
+h1 { font-size: 44px; font-weight: 500; letter-spacing: 2px; color: #fff; text-align: center; margin-bottom: 0.25rem; }
+.subtitle { color: #666; font-size: 13px; margin-bottom: 2rem; letter-spacing: 1px; }
+.menu-btn { background: transparent; border: 1px solid #333; color: #fff; font-size: 15px; padding: 13px 0; border-radius: 8px; cursor: pointer; margin: 6px; width: 280px; transition: border-color 0.2s, background 0.2s; }
+.menu-btn:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
+.menu-btn.selected { border-color: #fff; background: rgba(255,255,255,0.1); }
+.menu-btn.small { font-size: 13px; padding: 10px 0; width: 200px; color: #aaa; }
+.menu-btn.small:hover { color: #fff; }
+.section-title { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 2px; margin: 1.2rem 0 0.6rem; width: 100%; max-width: 580px; }
+.diff-row, .device-row { display: flex; gap: 8px; margin-bottom: 0.5rem; }
+.diff-btn, .device-btn { flex: 1; background: transparent; border: 1px solid #333; color: #aaa; font-size: 12px; padding: 10px 0; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.diff-btn:hover, .device-btn:hover { border-color: #fff; color: #fff; }
+.diff-btn.selected, .device-btn.selected { border-color: #fff; color: #fff; background: rgba(255,255,255,0.08); }
+canvas { display: block; border-radius: 4px; }
+#scoreBoard { display: flex; justify-content: space-between; width: 100%; max-width: 640px; padding: 10px 24px; font-size: 30px; font-weight: 500; }
+.score-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+.score-block { text-align: center; }
+#pauseBtn { background: transparent; border: 1px solid #333; color: #666; font-size: 12px; padding: 6px 16px; border-radius: 6px; cursor: pointer; margin-top: 8px; }
+#backBtn { background: transparent; border: none; color: #444; font-size: 12px; cursor: pointer; margin-top: 10px; }
+#backBtn:hover { color: #fff; }
+.customize-wrap { width: 100%; max-width: 580px; }
+.cust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1rem; }
+.player-section h3 { font-size: 12px; color: #666; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.color-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.color-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s; }
+.color-dot:hover { transform: scale(1.15); }
+.color-dot.selected { border-color: #fff; transform: scale(1.15); }
+.paddle-preview { width: 14px; height: 70px; border-radius: 7px; margin: 0.75rem auto; }
+.key-row { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.key-label { font-size: 12px; color: #666; width: 50px; }
+.key-box { background: #111; border: 1px solid #333; color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 5px; cursor: pointer; min-width: 44px; text-align: center; transition: border-color 0.2s; }
+.key-box:hover { border-color: #888; }
+.key-box.listening { border-color: #fff; color: #ffdd44; }
+.win-screen h2 { font-size: 36px; font-weight: 500; margin-bottom: 1rem; }
+.win-screen p { color: #666; margin-bottom: 2rem; font-size: 14px; }
+#gameContainer { position: relative; width: 640px; max-width: 100%; }
+.mobile-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 400px; z-index: 10; }
+.mobile-overlay.active { display: grid; grid-template-columns: 1fr 1fr; }
+.touch-col { display: flex; flex-direction: column; }
+.touch-half { flex: 1; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
+.touch-arrow { color: rgba(255,255,255,0.1); font-size: 20px; pointer-events: none; }
+.server-list { width: 100%; max-width: 480px; }
+.server-item { display: flex; justify-content: space-between; align-items: center; border: 1px solid #222; border-radius: 8px; padding: 12px 16px; margin: 6px 0; }
+.server-name { font-size: 14px; font-weight: 500; }
+.server-meta { font-size: 12px; color: #555; margin-top: 2px; }
+.join-btn { background: transparent; border: 1px solid #444; color: #fff; font-size: 12px; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+.join-btn:disabled { color: #444; border-color: #222; cursor: default; }
+.online-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.tab-btn { background: transparent; border: 1px solid #333; color: #666; font-size: 13px; padding: 8px 20px; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+.tab-btn.active { border-color: #fff; color: #fff; background: rgba(255,255,255,0.06); }
+.ping-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.ping-good { background: #44dd88; }
+.ping-ok { background: #ffdd44; }
+.ping-bad { background: #ff4444; }
+.create-form { width: 100%; max-width: 320px; }
+.form-row { margin: 10px 0; }
+.form-label { font-size: 12px; color: #666; margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+.form-input { background: #111; border: 1px solid #333; color: #fff; font-size: 14px; padding: 10px 12px; border-radius: 6px; width: 100%; outline: none; }
+.form-input:focus { border-color: #fff; }
+.badge { font-size: 10px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; background: #1a1a1a; color: #666; vertical-align: middle; }
+.badge.online { background: #0a2a1a; color: #44dd88; }
+.credits-block { text-align: center; border: 1px solid #222; border-radius: 12px; padding: 2.5rem 3rem; margin-bottom: 2rem; }
+.credits-block .role { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; }
+.credits-block .name { font-size: 22px; font-weight: 500; color: #fff; margin-bottom: 1.5rem; }
+.credits-block .copy { font-size: 13px; color: #444; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen active" id="homeScreen">
+  <h1>Pong Enhanced!</h1>
+  <p class="subtitle">Classic arcade, reimagined</p>
+  <button class="menu-btn" onclick="showVsAISetup()">Play vs AI</button>
+  <button class="menu-btn" onclick="showFriendSetup()">Play vs Friend</button>
+  <button class="menu-btn" onclick="showOnline()">Online <span class="badge online">WiFi</span></button>
+  <button class="menu-btn" onclick="showCustomize()">Customize</button>
+  <button class="menu-btn" onclick="showScreen('creditsScreen')">Credits</button>
+</div>
+
+<div class="screen" id="creditsScreen">
+  <h1 style="font-size:28px;margin-bottom:0.25rem;">Credits</h1>
+  <p class="subtitle">The people behind the paddle</p>
+  <div class="credits-block">
+    <div class="role">Developer</div>
+    <div class="name">Adam Cocolin</div>
+    <div class="copy">&copy; Copyright 2026 Adam Cocolin</div>
+    <div class="copy" style="margin-top:6px;color:#333;">All rights reserved.</div>
+  </div>
+  <button class="menu-btn small" onclick="showScreen('homeScreen')">Back</button>
+</div>
+
+<div class="screen" id="vsAISetupScreen">
+  <h1 style="font-size:28px;margin-bottom:0.25rem;">vs AI</h1>
+  <p class="subtitle">Configure your match</p>
+  <div style="width:100%;max-width:320px;">
+    <div class="section-title">Difficulty</div>
+    <div class="diff-row">
+      <button class="diff-btn" id="diff-easy" onclick="setDiff('easy')">Easy</button>
+      <button class="diff-btn" id="diff-medium" onclick="setDiff('medium')">Medium</button>
+      <button class="diff-btn" id="diff-hard" onclick="setDiff('hard')">Hard</button>
+      <button class="diff-btn" id="diff-insane" onclick="setDiff('insane')">Insane</button>
+    </div>
+    <div class="section-title">Your Device</div>
+    <div class="device-row">
+      <button class="device-btn" id="dev-pc" onclick="setDevice('pc')">PC / Keyboard</button>
+      <button class="device-btn" id="dev-mobile" onclick="setDevice('mobile')">Mobile / Touch</button>
+    </div>
+    <div class="section-title"></div>
+    <button class="menu-btn" style="width:100%;margin:0;" onclick="startGame('ai')">Play</button>
+    <button class="menu-btn small" style="margin-top:8px;width:100%;" onclick="showScreen('homeScreen')">Back</button>
+  </div>
+</div>
+
+<div class="screen" id="friendSetupScreen">
+  <h1 style="font-size:28px;margin-bottom:0.25rem;">vs Friend</h1>
+  <p class="subtitle">Both players on same device</p>
+  <div style="width:100%;max-width:320px;">
+    <div class="section-title">Device</div>
+    <div class="device-row">
+      <button class="device-btn" id="fdev-pc" onclick="setFDevice('pc')">PC / Keyboard</button>
+      <button class="device-btn" id="fdev-mobile" onclick="setFDevice('mobile')">Mobile / Touch</button>
+    </div>
+    <div class="section-title"></div>
+    <button class="menu-btn" style="width:100%;margin:0;" onclick="startGame('friend')">Play</button>
+    <button class="menu-btn small" style="margin-top:8px;width:100%;" onclick="showScreen('homeScreen')">Back</button>
+  </div>
+</div>
+
+<div class="screen" id="onlineScreen">
+  <h1 style="font-size:26px;margin-bottom:0.25rem;">Online</h1>
+  <p class="subtitle">Play with others over wifi</p>
+  <div class="online-tabs">
+    <button class="tab-btn active" id="tab-browse" onclick="switchTab('browse')">Browse Servers</button>
+    <button class="tab-btn" id="tab-create" onclick="switchTab('create')">Create Server</button>
+  </div>
+  <div id="browseTab" class="server-list">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-size:12px;color:#444;">Showing public servers</span>
+      <button onclick="refreshServers()" style="background:transparent;border:1px solid #333;color:#888;font-size:11px;padding:4px 10px;border-radius:5px;cursor:pointer;">Refresh</button>
+    </div>
+    <div id="serverListItems"></div>
+  </div>
+  <div id="createTab" style="display:none;" class="create-form">
+    <div class="form-row">
+      <label class="form-label">Server Name</label>
+      <input class="form-input" id="serverNameInput" placeholder="My Pong Server" maxlength="24"/>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Visibility</label>
+      <div class="device-row" style="margin-bottom:0;">
+        <button class="device-btn selected" id="vis-public" onclick="setVis('public')">Public</button>
+        <button class="device-btn" id="vis-private" onclick="setVis('private')">Private</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Difficulty</label>
+      <div class="diff-row" style="margin-bottom:0;">
+        <button class="diff-btn" id="cdiff-easy" onclick="setDiff('easy')">Easy</button>
+        <button class="diff-btn" id="cdiff-medium" onclick="setDiff('medium')">Med</button>
+        <button class="diff-btn" id="cdiff-hard" onclick="setDiff('hard')">Hard</button>
+        <button class="diff-btn" id="cdiff-insane" onclick="setDiff('insane')">Insane</button>
+      </div>
+    </div>
+    <button class="menu-btn" style="width:100%;margin:1rem 0 0;" onclick="createServer()">Create &amp; Wait for Player</button>
+  </div>
+  <button class="menu-btn small" style="margin-top:1.5rem;" onclick="showScreen('homeScreen')">Back</button>
+</div>
+
+<div class="screen" id="waitingScreen">
+  <h1 style="font-size:24px;margin-bottom:0.5rem;">Waiting for player...</h1>
+  <p class="subtitle" id="waitingServerName">Your Server</p>
+  <div style="margin:2rem 0;font-size:40px;">&#9676;</div>
+  <p style="color:#444;font-size:13px;margin-bottom:2rem;">Share your server name so a friend can join</p>
+  <button class="menu-btn small" onclick="showOnline()">Cancel</button>
+</div>
+
+<div class="screen" id="customizeScreen">
+  <h1 style="font-size:24px;margin-bottom:0.25rem;">Customize</h1>
+  <p class="subtitle">Colors, controls &amp; hotkeys</p>
+  <div class="customize-wrap">
+    <div class="cust-grid">
+      <div class="player-section">
+        <h3>Player 1</h3>
+        <div class="color-row" id="p1Colors"></div>
+        <div class="paddle-preview" id="p1Preview"></div>
+        <h3 style="margin-top:0.75rem;">Hotkeys</h3>
+        <div class="key-row"><span class="key-label">Up</span><div class="key-box" id="k-p1up" onclick="listenKey('p1up')"></div></div>
+        <div class="key-row"><span class="key-label">Down</span><div class="key-box" id="k-p1down" onclick="listenKey('p1down')"></div></div>
+      </div>
+      <div class="player-section">
+        <h3>Player 2 / AI</h3>
+        <div class="color-row" id="p2Colors"></div>
+        <div class="paddle-preview" id="p2Preview"></div>
+        <h3 style="margin-top:0.75rem;">Hotkeys</h3>
+        <div class="key-row"><span class="key-label">Up</span><div class="key-box" id="k-p2up" onclick="listenKey('p2up')"></div></div>
+        <div class="key-row"><span class="key-label">Down</span><div class="key-box" id="k-p2down" onclick="listenKey('p2down')"></div></div>
+      </div>
+    </div>
+    <div class="section-title">Device</div>
+    <div class="device-row" style="margin-bottom:0.75rem;">
+      <button class="device-btn" id="cdev-pc" onclick="setCDevice('pc')">PC / Keyboard</button>
+      <button class="device-btn" id="cdev-mobile" onclick="setCDevice('mobile')">Mobile / Touch</button>
+    </div>
+    <div class="section-title">Difficulty (vs AI)</div>
+    <div class="diff-row" style="margin-bottom:1.5rem;">
+      <button class="diff-btn" id="custdiff-easy" onclick="setDiff('easy')">Easy</button>
+      <button class="diff-btn" id="custdiff-medium" onclick="setDiff('medium')">Medium</button>
+      <button class="diff-btn" id="custdiff-hard" onclick="setDiff('hard')">Hard</button>
+      <button class="diff-btn" id="custdiff-insane" onclick="setDiff('insane')">Insane</button>
+    </div>
+    <button class="menu-btn" style="width:100%;margin:0;" onclick="showScreen('homeScreen')">Done</button>
+  </div>
+</div>
+
+<div class="screen" id="gameScreen">
+  <div id="scoreBoard">
+    <div class="score-block">
+      <div class="score-label" id="p1Label">Player 1</div>
+      <div id="p1Score">0</div>
+    </div>
+    <div class="score-block" style="font-size:13px;color:#333;align-self:center;">———</div>
+    <div class="score-block">
+      <div class="score-label" id="p2Label">Player 2</div>
+      <div id="p2Score">0</div>
+    </div>
+  </div>
+  <div id="gameContainer">
+    <canvas id="pongCanvas" width="640" height="400"></canvas>
+    <div class="mobile-overlay" id="mobileOverlay">
+      <div class="touch-col" id="touchLeft">
+        <div class="touch-half" id="tl-up"><span class="touch-arrow">&#9650;</span></div>
+        <div class="touch-half" id="tl-down"><span class="touch-arrow">&#9660;</span></div>
+      </div>
+      <div class="touch-col" id="touchRight">
+        <div class="touch-half" id="tr-up"><span class="touch-arrow">&#9650;</span></div>
+        <div class="touch-half" id="tr-down"><span class="touch-arrow">&#9660;</span></div>
+      </div>
+    </div>
+  </div>
+  <button id="pauseBtn" onclick="togglePause()">Pause</button>
+  <button id="backBtn" onclick="endGame()">Back to menu</button>
+</div>
+
+<div class="screen win-screen" id="winScreen">
+  <h2 id="winMsg">Player 1 Wins!</h2>
+  <p>First to 7 points wins</p>
+  <button class="menu-btn" onclick="restartGame()">Play Again</button>
+  <button class="menu-btn" onclick="showScreen('homeScreen')">Main Menu</button>
+</div>
+
+</div>
+
+<script>
+const COLORS={white:'#ffffff',red:'#ff4444',blue:'#4488ff',pink:'#ff66bb',purple:'#aa66ff',yellow:'#ffdd44',green:'#44dd88'};
+let p1Color='white',p2Color='blue',difficulty='medium',deviceMode='pc',friendDevice='pc',gameMode='ai';
+let animId=null,paused=false,score1=0,score2=0;
+const WIN_SCORE=7;
+let listeningKey=null;
+let hotkeys={p1up:'w',p1down:'s',p2up:'ArrowUp',p2down:'ArrowDown'};
+const diffSpeeds={easy:2.5,medium:4.2,hard:5.8,insane:7.5};
+let serverVis='public';
+let keys={};
+const touchState={p1up:false,p1down:false,p2up:false,p2down:false};
+
+const FAKE_SERVERS=[
+  {name:"Pro Paddle Palace",players:"1/2",ping:22,region:"US East",diff:"Hard"},
+  {name:"Chill Pong Lounge",players:"1/2",ping:48,region:"EU West",diff:"Easy"},
+  {name:"Speed Demons",players:"0/2",ping:31,region:"US West",diff:"Insane"},
+  {name:"Beginners Welcome",players:"1/2",ping:67,region:"Asia",diff:"Easy"},
+  {name:"Midnight Smash",players:"2/2",ping:19,region:"US East",diff:"Medium"},
+  {name:"Neon Pong Club",players:"0/2",ping:55,region:"EU Central",diff:"Hard"},
+];
+
+function pingColor(p){return p<40?'ping-good':p<80?'ping-ok':'ping-bad';}
+function refreshServers(){
+  const c=document.getElementById('serverListItems');
+  c.innerHTML='<div style="color:#444;font-size:13px;padding:1rem 0;">Searching...</div>';
+  setTimeout(()=>{
+    c.innerHTML='';
+    FAKE_SERVERS.forEach(s=>{
+      const full=s.players==='2/2';
+      const item=document.createElement('div');
+      item.className='server-item';
+      item.innerHTML='<div><div class="server-name">'+s.name+'</div><div class="server-meta">'+s.region+' &middot; '+s.diff+' &middot; '+s.players+' players</div></div><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:12px;"><span class="ping-dot '+pingColor(s.ping)+'"></span>'+s.ping+'ms</span><button class="join-btn"'+(full?' disabled':'')+' onclick="joinServer(\''+s.name+'\')">'+(full?'Full':'Join')+'</button></div>';
+      c.appendChild(item);
+    });
+  },800);
+}
+function joinServer(name){alert('In your real game this connects to: '+name);}
+function switchTab(tab){
+  document.getElementById('browseTab').style.display=tab==='browse'?'block':'none';
+  document.getElementById('createTab').style.display=tab==='create'?'block':'none';
+  document.getElementById('tab-browse').classList.toggle('active',tab==='browse');
+  document.getElementById('tab-create').classList.toggle('active',tab==='create');
+}
+function setVis(v){serverVis=v;['public','private'].forEach(x=>{const el=document.getElementById('vis-'+x);if(el)el.classList.toggle('selected',x===v);});}
+function createServer(){const name=document.getElementById('serverNameInput').value||'My Pong Server';document.getElementById('waitingServerName').textContent=name;showScreen('waitingScreen');}
+function showOnline(){showScreen('onlineScreen');switchTab('browse');refreshServers();setDiff(difficulty);}
+function showVsAISetup(){showScreen('vsAISetupScreen');setDiff(difficulty);setDevice(deviceMode);}
+function showFriendSetup(){showScreen('friendSetupScreen');setFDevice(friendDevice);}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function keyLabel(k){if(k==='ArrowUp')return'\u2191';if(k==='ArrowDown')return'\u2193';if(k==='ArrowLeft')return'\u2190';if(k==='ArrowRight')return'\u2192';if(k===' ')return'Space';return k.toUpperCase();}
+function updateKeyBoxes(){['p1up','p1down','p2up','p2down'].forEach(k=>{const el=document.getElementById('k-'+k);if(el)el.textContent=keyLabel(hotkeys[k]);});}
+function listenKey(slot){listeningKey=slot;const el=document.getElementById('k-'+slot);el.classList.add('listening');el.textContent='...';}
+document.addEventListener('keydown',function(e){if(listeningKey){e.preventDefault();hotkeys[listeningKey]=e.key;const el=document.getElementById('k-'+listeningKey);if(el){el.classList.remove('listening');el.textContent=keyLabel(e.key);}listeningKey=null;return;}keys[e.key]=true;});
+document.addEventListener('keyup',function(e){keys[e.key]=false;});
+function setDiff(d){difficulty=d;['easy','medium','hard','insane'].forEach(x=>{['diff-','cdiff-','custdiff-'].forEach(p=>{const el=document.getElementById(p+x);if(el)el.classList.toggle('selected',x===d);});});}
+function setDevice(d){deviceMode=d;['pc','mobile'].forEach(x=>{const el=document.getElementById('dev-'+x);if(el)el.classList.toggle('selected',x===d);});syncCDevice();}
+function setFDevice(d){friendDevice=d;['pc','mobile'].forEach(x=>{const el=document.getElementById('fdev-'+x);if(el)el.classList.toggle('selected',x===d);});syncCDevice();}
+function setCDevice(d){deviceMode=d;friendDevice=d;['pc','mobile'].forEach(x=>{['cdev-','dev-','fdev-'].forEach(p=>{const el=document.getElementById(p+x);if(el)el.classList.toggle('selected',x===d);});});}
+function syncCDevice(){['pc','mobile'].forEach(x=>{const el=document.getElementById('cdev-'+x);if(el)el.classList.toggle('selected',x===deviceMode);});}
+function showCustomize(){showScreen('customizeScreen');buildColorPicker('p1Colors','p1Preview','p1');buildColorPicker('p2Colors','p2Preview','p2');setDiff(difficulty);setCDevice(deviceMode);updateKeyBoxes();}
+function buildColorPicker(cid,pid,player){
+  const container=document.getElementById(cid);container.innerHTML='';
+  const cur=player==='p1'?p1Color:p2Color;
+  Object.entries(COLORS).forEach(([key,hex])=>{const dot=document.createElement('div');dot.className='color-dot'+(cur===key?' selected':'');dot.style.background=hex;dot.onclick=()=>{if(player==='p1')p1Color=key;else p2Color=key;buildColorPicker(cid,pid,player);};container.appendChild(dot);});
+  const preview=document.getElementById(pid);const hex=COLORS[player==='p1'?p1Color:p2Color];preview.style.background=hex;preview.style.boxShadow='0 0 16px 4px '+hex+'77';
+}
+function startGame(mode){
+  gameMode=mode;score1=0;score2=0;
+  document.getElementById('p1Score').textContent='0';
+  document.getElementById('p2Score').textContent='0';
+  document.getElementById('p1Label').textContent='Player 1';
+  document.getElementById('p2Label').textContent=mode==='ai'?'AI':'Player 2';
+  showScreen('gameScreen');
+  const useMobile=(mode==='ai'?deviceMode:friendDevice)==='mobile';
+  const ov=document.getElementById('mobileOverlay');
+  if(useMobile)ov.classList.add('active');else ov.classList.remove('active');
+  setupTouchAndSwipe(useMobile);
+  initGame();
+}
+function endGame(){if(animId)cancelAnimationFrame(animId);keys={};Object.keys(touchState).forEach(k=>touchState[k]=false);showScreen('homeScreen');}
+function restartGame(){startGame(gameMode);}
+const canvas=document.getElementById('pongCanvas');
+const ctx=canvas.getContext('2d');
+const W=640,H=400,PW=14,PH=80,BALL_R=8;
+let ball,p1Paddle,p2Paddle;
+function setupTouchAndSwipe(active){
+  const leftCol=document.getElementById('touchLeft');
+  const rightCol=document.getElementById('touchRight');
+  if(!active)return;
+  function handleMove(col,e){
+    e.preventDefault();
+    const touch=e.touches?e.touches[0]:e;
+    const rect=canvas.getBoundingClientRect();
+    const relY=touch.clientY-rect.top;
+    const frac=Math.max(0,Math.min(1,relY/rect.height));
+    if(col==='left'){if(p1Paddle)p1Paddle.y=Math.max(0,Math.min(H-PH,frac*H-PH/2));}
+    else if(gameMode==='friend'){if(p2Paddle)p2Paddle.y=Math.max(0,Math.min(H-PH,frac*H-PH/2));}
+  }
+  leftCol.ontouchmove=e=>handleMove('left',e);
+  rightCol.ontouchmove=e=>handleMove('right',e);
+  leftCol.ontouchstart=e=>e.preventDefault();
+  rightCol.ontouchstart=e=>e.preventDefault();
+}
+function initGame(){
+  paused=false;
+  document.getElementById('pauseBtn').textContent='Pause';
+  p1Paddle={x:18,y:H/2-PH/2};
+  p2Paddle={x:W-18-PW,y:H/2-PH/2};
+  keys={};resetBall();
+  if(animId)cancelAnimationFrame(animId);
+  loop();
+}
+function resetBall(){const angle=(Math.random()*0.6-0.3)+(Math.random()>0.5?0:Math.PI);ball={x:W/2,y:H/2,vx:Math.cos(angle)*5,vy:Math.sin(angle)*5};}
+function togglePause(){paused=!paused;document.getElementById('pauseBtn').textContent=paused?'Resume':'Pause';if(!paused)loop();}
+function isDown(action){return keys[hotkeys[action]]||touchState[action];}
+function update(){
+  const spd=7;
+  if(isDown('p1up'))p1Paddle.y=Math.max(0,p1Paddle.y-spd);
+  if(isDown('p1down'))p1Paddle.y=Math.min(H-PH,p1Paddle.y+spd);
+  if(gameMode==='friend'){if(isDown('p2up'))p2Paddle.y=Math.max(0,p2Paddle.y-spd);if(isDown('p2down'))p2Paddle.y=Math.min(H-PH,p2Paddle.y+spd);}
+  else{const aiSpd=diffSpeeds[difficulty];const diff=ball.y-(p2Paddle.y+PH/2);if(Math.abs(diff)>3)p2Paddle.y+=diff>0?Math.min(aiSpd,diff):Math.max(-aiSpd,diff);p2Paddle.y=Math.max(0,Math.min(H-PH,p2Paddle.y));}
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.y-BALL_R<0){ball.y=BALL_R;ball.vy*=-1;}
+  if(ball.y+BALL_R>H){ball.y=H-BALL_R;ball.vy*=-1;}
+  if(ball.vx<0&&ball.x-BALL_R<p1Paddle.x+PW&&ball.x+BALL_R>p1Paddle.x&&ball.y>p1Paddle.y&&ball.y<p1Paddle.y+PH){ball.vx=Math.abs(ball.vx)*1.05;ball.vy=((ball.y-(p1Paddle.y+PH/2))/(PH/2))*6;ball.x=p1Paddle.x+PW+BALL_R;}
+  if(ball.vx>0&&ball.x+BALL_R>p2Paddle.x&&ball.x-BALL_R<p2Paddle.x+PW&&ball.y>p2Paddle.y&&ball.y<p2Paddle.y+PH){ball.vx=-Math.abs(ball.vx)*1.05;ball.vy=((ball.y-(p2Paddle.y+PH/2))/(PH/2))*6;ball.x=p2Paddle.x-BALL_R;}
+  const mag=Math.sqrt(ball.vx*ball.vx+ball.vy*ball.vy);if(mag>15){ball.vx=ball.vx/mag*15;ball.vy=ball.vy/mag*15;}
+  if(ball.x<0){score2++;document.getElementById('p2Score').textContent=score2;if(score2>=WIN_SCORE){endMatch(2);return;}resetBall();}
+  if(ball.x>W){score1++;document.getElementById('p1Score').textContent=score1;if(score1>=WIN_SCORE){endMatch(1);return;}resetBall();}
+}
+function endMatch(winner){cancelAnimationFrame(animId);document.getElementById('winMsg').textContent=winner===1?'Player 1 Wins!':(gameMode==='ai'?'AI Wins!':'Player 2 Wins!');showScreen('winScreen');}
+function drawGlow(x,y,w,h,color){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();ctx.restore();}
+function draw(){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.setLineDash([8,10]);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+  drawGlow(p1Paddle.x,p1Paddle.y,PW,PH,COLORS[p1Color]);
+  drawGlow(p2Paddle.x,p2Paddle.y,PW,PH,COLORS[p2Color]);
+  ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=18;ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(ball.x,ball.y,BALL_R,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function loop(){if(paused)return;update();draw();animId=requestAnimationFrame(loop);}
+setDiff('medium');setDevice('pc');setFDevice('pc');updateKeyBoxes();
+</script>
+</body>
+</html>
